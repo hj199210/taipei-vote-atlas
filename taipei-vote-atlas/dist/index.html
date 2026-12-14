@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="全覽 2026 台北市長選舉 456 里開票結果，查詢候選人票數與投開票所。">
+  <title>台北選票地圖｜2026 台北市長選舉</title>
+  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#explorer">跳至選票地圖</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./"><img src="./assets/mark.svg" alt="" width="32" height="32">台北選票地圖</a>
+      <nav aria-label="網站工具">
+        <button type="button" class="quiet" data-dialog="method">資料與方法</button>
+        <button type="button" class="download" data-dialog="downloads">資料與原始碼</button>
+      </nav>
+    </div>
+  </header>
+  <main class="page">
+    <section class="intro" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">2026 臺北市長選舉</p>
+        <h1 id="headline">台北選票地圖</h1>
+        <p class="intro-copy">一張地圖看全市 456 里，從勝負差距查到每一個投開票所。</p>
+      </div>
+      <div class="date-block">
+        <span>投票日期</span><time datetime="2026-11-28">2026.11.28</time>
+      </div>
+    </section>
+    <section id="summary" class="summary" aria-label="全市開票摘要" aria-busy="true">
+      <div class="loading">載入中選會開票資料…</div>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+    <div class="workspace" id="explorer">
+      <section class="map-card" aria-labelledby="map-title">
+        <div class="map-header">
+          <div><h2 id="map-title">全市里級地圖</h2><p id="map-scope">台北市 · 12 區 · 456 里</p></div>
+          <div class="map-options">
+            <label class="sr-only" for="district">選擇行政區</label>
+            <select id="district"><option value="">全台北市</option></select>
+            <label class="sr-only" for="metric">選擇勝負差距指標</label>
+            <select id="metric">
+              <option value="rate">得票率差</option><option value="votes">得票數差</option>
+            </select>
+          </div>
+        </div>
+        <div class="map-frame" id="map-frame">
+          <svg id="map" class="map" role="group" tabindex="0" aria-label="台北市選票地圖，可拖曳平移，使用加減鍵縮放。可用一旁的搜尋選取各里。">
+            <g id="context-layer" aria-hidden="true"><text x="130" y="227">新北市</text><text x="580" y="276">新北市</text></g>
+            <g id="village-layer"></g>
+            <g id="labels-layer" aria-hidden="true"></g>
+          </svg>
+          <div class="map-tip" id="map-tip" hidden></div>
+          <div class="north" aria-hidden="true"><span>北</span><i></i></div>
+          <div class="map-actions" aria-label="地圖縮放">
+            <button id="zoom-in" type="button" aria-label="放大" title="放大">+</button>
+            <button id="zoom-out" type="button" aria-label="縮小" title="縮小">−</button>
+            <button id="map-reset" class="reset" type="button" aria-label="重設全市視圖" title="重設全市視圖">全市</button>
+          </div>
+          <div class="map-note">拖曳地圖 · 點選各里</div>
+        </div>
+        <div class="legend" aria-label="勝負差距圖例">
+          <div class="legend-title"><span class="legend-green">沈伯洋領先</span><span class="legend-middle" id="legend-unit">得票率差（百分點）</span><span class="legend-blue">蔣萬安領先</span></div>
+          <div class="legend-scale" id="legend-scale"></div>
+          <div class="legend-values" id="legend-values" aria-hidden="true"></div>
+          <div class="legend-note"><span><i class="tie"></i>同票</span><span><i class="other"></i>其他候選人領先</span></div>
+        </div>
+      </section>
+      <aside class="detail-card" aria-labelledby="detail-title">
+        <div class="search-area">
+          <label class="search-label" for="search">查詢行政區或里</label>
+          <div class="search-wrap">
+            <span class="magnifier" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="例如：大安區、建民里" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false">
+            <span class="search-key" aria-hidden="true">/</span>
+          </div>
+          <ul id="search-results" role="listbox" aria-label="搜尋結果" hidden></ul>
+        </div>
+        <div id="detail" class="detail-content" aria-live="polite">
+          <h2 id="detail-title">全市開票結果</h2>
+          <p class="loading">載入資料中…</p>
+        </div>
+      </aside>
+    </div>
+    <footer class="footer">
+      <span>票數與投開票所：<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html" target="_blank" rel="noopener">中央選舉委員會</a></span>
+      <span>里界：<a href="https://data.taipei/dataset/detail?id=6b17b31d-4e16-495e-95b1-9fd1f47c80d8" target="_blank" rel="noopener">臺北市政府民政局</a></span>
+      <span id="footer-update"></span>
+    </footer>
+  </main>
+  <dialog id="method" aria-labelledby="method-title">
+    <div class="dialog-head"><h2 id="method-title">資料與方法</h2><form method="dialog"><button type="submit" aria-label="關閉">×</button></form></div>
+    <p>逐一讀取中選會臺北市長開票頁，再以投開票所編號連結選務資料中的選民所屬里。投開票所設在他里時，票數歸入選民所屬里。</p>
+    <p>每里的有效票包含六位候選人。顏色依該里得票第一名決定，深淺表示第一名與第二名的差距。得票率差的分母是該里有效票，單位為百分點。</p>
+    <p>逐所票數加總後，與中選會的 12 區及全市開票表逐候選人核對。萬華區「糖廍里」對應市府圖檔中的「糖蔀里」。</p>
+    <ul>
+      <li><a href="https://vote.cec.gov.tw/2026-local/zh-TW/TC/63000000000000000.html" target="_blank" rel="noopener">中選會｜臺北市長候選人得票數</a></li>
+      <li><a href="https://info.cec.gov.tw/vote2026/voteSearch/?mode=vote&amp;prvCityCode=63000" target="_blank" rel="noopener">中選會｜選務專區投開票所</a></li>
+      <li><a href="https://data.taipei/dataset/detail?id=6b17b31d-4e16-495e-95b1-9fd1f47c80d8" target="_blank" rel="noopener">臺北市資料大平臺｜臺北市里界圖</a></li>
+    </ul>
+  </dialog>
+  <dialog id="downloads" aria-labelledby="downloads-title">
+    <div class="dialog-head"><h2 id="downloads-title">資料與原始碼</h2><form method="dialog"><button type="submit" aria-label="關閉">×</button></form></div>
+    <div class="download-list">
+      <a href="./data/villages.csv" download><strong>各里開票結果</strong><span>456 里 · CSV</span></a>
+      <a href="./data/stations.csv" download><strong>各投開票所票數</strong><span>1,790 所 · CSV</span></a>
+      <a href="./data/villages.geojson" download><strong>臺北市里界</strong><span>GeoJSON</span></a>
+      <a href="./taipei-vote-atlas.zip" download><strong>GitHub 專案原始碼</strong><span>ZIP</span></a>
+    </div>
+  </dialog>
+</body>
+</html>
